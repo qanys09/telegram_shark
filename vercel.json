@@ -1,7 +1,7 @@
 {
     "builds": [
         {
-            "sic":"bot.py",
+            "src":"bot.py",
             "use":"@vercel/python"
         }
     ],
