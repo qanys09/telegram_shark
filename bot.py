@@ -14,7 +14,7 @@ app = Flask(__name__)
 
 @app.route ("/", methods=["GET"])
 def home():
-    return "Stertup Shark Bot is running!", 200
+    return "Startup Shark Bot is running!", 200
     #tcp/ip
     #udp
     #1xx - информационные
@@ -194,6 +194,37 @@ def send_telegram_message(chat_id, text):
             print(f"Ошибка отправки в Telegram: {response.status_code} {response.text}")
     except Exception as error:
         print(f"Ошибка отправки в Telegram: {error}")
+
+@app.route("/health", methods=["GET"])
+def health():
+    return {
+        "telegram_token_configured": bool(TELEGRAM_TOKEN),
+        "gemini_key_configured": bool(GEMINI_API_KEY),
+    }, 200
+
+
+@app.route("/telegram/setup", methods=["GET"])
+def telegram_setup():
+    if not TELEGRAM_TOKEN:
+        return {"ok": False, "error": "TELEGRAM_TOKEN is not configured"}, 500
+
+    webhook_url = f"{request.host_url.rstrip('/')}/webhook"
+    telegram_url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/setWebhook"
+
+    try:
+        response = requests.post(
+            telegram_url,
+            json={"url": webhook_url, "allowed_updates": ["message"]},
+            timeout=10,
+        )
+        result = response.json()
+        return {
+            "ok": bool(result.get("ok")),
+            "webhook_url": webhook_url,
+            "telegram_response": result,
+        }, response.status_code
+    except Exception as error:
+        return {"ok": False, "error": str(error)}, 500
 
 if __name__ == "__main__":
       app.run(debug=True, port= 5000)
