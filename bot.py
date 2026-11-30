@@ -48,7 +48,7 @@ class StartupPitch:
 
         def format_card(self):
             return (
-                f"Стартap_Питч : {self.author}\n",
+                f"Стартaп_Питч : {self.author}\n",
                 f"Идея : {self.idea}\n\n",
                 f"Оценка Инвестора : {self.score}/100\n",
                 f"Вердикт : {self.verdict}\n",
@@ -92,7 +92,7 @@ class StartupArchive:
                     lines.append(f"{place}. {pitch.author} - {pitch.idea} Оценка: {pitch.score}/100  | Вердикт: {pitch.verdict})\n Комментарий: {pitch.comment}")
                     place += 1
         return "\n".join(lines)
-    def ask_gemini(idea_text):
+def ask_gemini(idea_text):
         if not GEMINI_API_KEY:
               return 0, "Ошибка настройки", "Не задан GEMINI_API_KEY на сервере"
         client = genai.Client(api_key = GEMINI_API_KEY)
@@ -173,6 +173,45 @@ def webhook():
         if text == "":
               send_telegram_message(chat_id, "Пришли текст с идеею стартапа!")
               return "ok", 200
+
+
             
 
-                    
+        if text == "/start":
+              welcome = (
+                    f"Привет, {user_name}\n",
+                    "Я Startup Shark Bot - ИИ инвестор",
+                    "Напиши мне любую идею стартапа, и я оценю от 1 до 100!\n",
+                    "Команды:\n",
+                    "/top - рейтинг лучших стапртапов\n",
+                    "/clear - очистить рейтинг\n",
+                    "/help - помощь"
+              )
+              send_telegram_message(chat_id, welcome)
+        elif text == "/help":
+              help_text = (
+                    "Как пользвоваться ботом:\n",
+                    "1. Просто отправь сообщение с идеей стартапа\n",
+                    "2. Получи оценку и разбор от ИИ инвестора\n",
+                    "3. Нажми /top, чтобы увидеть рейтинг лучших идей!"
+              )
+              send_telegram_message(chat_id, help_text)
+        elif text == "/top":
+              board = archive.format_leaderboard()
+              send_telegram_message(chat_id, board)
+        elif text == "/clear":
+              archive.clear()
+              send_telegram_message(chat_id, "Рейтинг стартапов очищен! Можно начать новый раунд.")
+        else:
+            score, verdict, comment = ask_gemini(text)
+            new_pitch = StartupPitch(user_name, text, score, verdict, comment)
+            archive.add_pitch(new_pitch)
+            send_telegram_message(chat_id, new_pitch.format_card())
+        return "ok", 200
+
+if __name__ == "__main__":
+      app.run(debug=True, port= 5000)
+      
+              
+            
+              
