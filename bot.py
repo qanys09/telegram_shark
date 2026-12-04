@@ -2,6 +2,7 @@ import os
 import requests
 from flask import Flask, request
 from google import genai
+import time
 
 
 
@@ -11,6 +12,21 @@ GEMINI_API_KEY  = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 app = Flask(__name__)
+
+user_modes = {}
+
+def get_role_prompt(mode):
+    if mode == "mentor":
+        return (
+            "Ты - добрый и поддерживающий IT-ментор"
+            "Хвали студента за  смелость о решениях, мягко подсказывай улучшения и вдохновляй на запуск"
+        )
+    return(
+        "Ты - строгий и харизматичный венчурный инвестор из Астаны (в стиле Shark Tank)"
+        "Оценивай идею с легким юмором, ищи слабые место в бизнес модели, но давай честный ответ"
+    )
+
+
 
 @app.route ("/", methods=["GET"])
 def home():
@@ -39,16 +55,25 @@ def home():
 
 
 class StartupPitch:
-        def __init__(self, author, idea, score, verdict, comment):
+        def __init__(self, author, idea, score, verdict, comment, mode):
             self.author = author
             self.idea = idea
             self.score = score
             self.verdict = verdict
             self.comment = comment
+            self.mode = mode
 
         def format_card(self):
+            
+            if self.mode == "shark":
+                mode_label = "Режим акулы"
+            else:
+                mode_lable = "Режим ментор"
+
+
             return (
                 f"Стартап-питч: {self.author}\n"
+                f"Стиль разбора: {mode_label}\n"
                 f"Идея: {self.idea}\n\n"
                 f"Оценка инвестора: {self.score}/100\n"
                 f"Вердикт: {self.verdict}\n"
@@ -187,23 +212,74 @@ def webhook():
     elif text == "/clear":
         archive.clear_archive()
         send_telegram_message(chat_id, "Рейтинг стартапов очищен! Можно начать новый раунд.")
+
+
+
+
+    elif text == "/top" or text == "Топ-5":
+        send_telegram_message(chat_id. board)
+
+    elif text == "/clear" or text == "Очистить"
+        archive.clear()
+        send_telegram_message(chat_id, "рейтинг стартапов очищен")
+    
+    elif text == "stats" or text == "Статистика"
+        send_telegram_message(chat_id.format_stats)
+    
+
+    elif text == "/my" or text == "Мои идеей"
+        send_telegram_message(chat_id.format_user_pitches)
+
+    elif text == "/mentor" or text == "Режим ментора"
+        user_modes[chat_id] = "mentor"
+        send_telegram_message(chat_id, "Включен режим ментора" )
+
+
+    elif text == "/shark" or text == "Режим акулы"
+        user_modes= "shark"
+        send_telegram_message(chat_id, "Включен режим акулы")
+
+
+
+
     else:
-        score, verdict, comment = ask_gemini(text)
+        current_mode = user modes.get(chat_id, "Shark")
+        score, verdict, comment = ask_gemini(text, current_mode)
         new_pitch = StartupPitch(user_name, text, score, verdict, comment)
         archive.add_pitch(new_pitch)
         send_telegram_message(chat_id, new_pitch.format_card())
 
     return "ok", 200
 
+def log_speed(func):
+    def wrapper(*args):
+        start_time == time.time()
+        result = func(*args)
+        elapsed = round(time.time - start.time, 2)
+        print (f"{func.__name__} отработала 3с{elapsed}сек.")
+        return result
+    return wrapper
 
-def ask_gemini(idea_text):
+
+# @log_speed
+# def demo_func(text):
+#     return f"Проверенно: {text}"
+@log_speed
+def ask_gemini(idea_text, modes="shark"):
     if not GEMINI_API_KEY:
         return 0, "Ошибка настройки", "Не задан GEMINI_API_KEY на сервере"
 
     client = genai.Client(api_key=GEMINI_API_KEY)
+    #TODO доделать интеграцию  модификации (выбора ролей)
+
+    role_text = get_role_prompt(mode)
+
+
+    
+    
+
     prompt = (
-        "Ты — харизматичный венчурный инвестор из Астаны в стиле Shark Tank. "
-        "Оцени идею стартапа с легким юмором, но конструктивно. "
+        f"{role_text}\n"
         "Ответь строго в формате трех строк:\n"
         "SCORE: целое число от 1 до 100\n"
         "VERDICT: одна фраза: Инвестирую! / Подумаю! / Мимо!\n"
@@ -238,14 +314,23 @@ def ask_gemini(idea_text):
     return score, verdict, comment
 
 
-def send_telegram_message(chat_id, text):
+def send_telegram_message(chat_id, text, with_menu=True):
     if not TELEGRAM_TOKEN:
         print("Ошибка настройки: не задан TELEGRAM_TOKEN")
         return
 
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
     payload = {"chat_id": chat_id, "text": text}
-
+    if with_menu:
+        payload["reply_markup"] = {
+            "keyboard":
+           [ [{"text" : "Топ-5"}, {"text" : "Статистика"}],
+            [{"text" : " Мои идеи"}, {"text" : "Очистить"}]
+            [{"text" : " Режим акулы"}, {"text" : "Режим Ментора"}]
+        ],
+    },
+    "resize_keyboard" : True
+    
     try:
         response = requests.post(url, json=payload, timeout=10)
         if not response.ok:
