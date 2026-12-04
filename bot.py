@@ -97,7 +97,7 @@ class StartupArchive:
         return sorted_list[:limit]
 
        
-        return [:limit]
+        
 
     def format_leader(self):
         top_list = self.get_top(5)
@@ -130,7 +130,7 @@ class StartupArchive:
             if pitch.score < worst_pitch.score:
                 worst_pitch = pitch
 
-            if "Инвестирую" in pitch.verdict
+            if "Инвестирую" in pitch.verdict:
                 invest_count += 1
         avg             =  round((score_sum / total), 1)
         invest_percent    =  round((invest_count / total) * 100) 
@@ -149,13 +149,13 @@ class StartupArchive:
         for pitch in self.pitches:
             if pitch.author == author_name:
                 pitch.author.copy(my_list)
-                    my_list.append(pitch)
+                my_list.append(pitch)
             if len(my_list) == 0:
                 return "у студента пока нет идей, {author_name}"
 
         sorted_my = bubble_sort_pitches(my_list)
         best_score = sorted_my[0].score
-             lines =[
+        lines =[
                 f"Мои стартапы ({author_name})",
                 f"Всего идеей len({sorted_my})"
              ]
@@ -219,23 +219,23 @@ def webhook():
     elif text == "/top" or text == "Топ-5":
         send_telegram_message(chat_id. board)
 
-    elif text == "/clear" or text == "Очистить"
+    elif text == "/clear" or text == "Очистить":
         archive.clear()
         send_telegram_message(chat_id, "рейтинг стартапов очищен")
     
-    elif text == "stats" or text == "Статистика"
+    elif text == "stats" or text == "Статистика":
         send_telegram_message(chat_id.format_stats)
     
 
-    elif text == "/my" or text == "Мои идеей"
+    elif text == "/my" or text == "Мои идеей":
         send_telegram_message(chat_id.format_user_pitches)
 
-    elif text == "/mentor" or text == "Режим ментора"
+    elif text == "/mentor" or text == "Режим ментора":
         user_modes[chat_id] = "mentor"
         send_telegram_message(chat_id, "Включен режим ментора" )
 
 
-    elif text == "/shark" or text == "Режим акулы"
+    elif text == "/shark" or text == "Режим акулы":
         user_modes= "shark"
         send_telegram_message(chat_id, "Включен режим акулы")
 
@@ -243,7 +243,7 @@ def webhook():
 
 
     else:
-        current_mode = user modes.get(chat_id, "Shark")
+        current_mode = user_modes.get(chat_id, "Shark")
         score, verdict, comment = ask_gemini(text, current_mode)
         new_pitch = StartupPitch(user_name, text, score, verdict, comment)
         archive.add_pitch(new_pitch)
@@ -253,9 +253,9 @@ def webhook():
 
 def log_speed(func):
     def wrapper(*args):
-        start_time == time.time()
+        start_time = time.time()
         result = func(*args)
-        elapsed = round(time.time - start.time, 2)
+        elapsed = round(time.time() - start_time, 2)
         print (f"{func.__name__} отработала 3с{elapsed}сек.")
         return result
     return wrapper
@@ -265,7 +265,7 @@ def log_speed(func):
 # def demo_func(text):
 #     return f"Проверенно: {text}"
 @log_speed
-def ask_gemini(idea_text, modes="shark"):
+def ask_gemini(idea_text, mode="shark"):
     if not GEMINI_API_KEY:
         return 0, "Ошибка настройки", "Не задан GEMINI_API_KEY на сервере"
 
@@ -328,8 +328,8 @@ def send_telegram_message(chat_id, text, with_menu=True):
             [{"text" : " Мои идеи"}, {"text" : "Очистить"}]
             [{"text" : " Режим акулы"}, {"text" : "Режим Ментора"}]
         ],
+    "resize_keyboard":True
     },
-    "resize_keyboard" : True
     
     try:
         response = requests.post(url, json=payload, timeout=10)
@@ -352,7 +352,7 @@ def bubble_sort_pitches(items):
             if not swapped:
                 break
 
-        return sorted_list
+    return sorted_list
 
 
 
