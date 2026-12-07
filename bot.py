@@ -224,30 +224,30 @@ def webhook():
 
 
 
-    elif text == "Топ-5":
+    elif text == "🏆 Топ-5":
         send_telegram_message(chat_id, archive.format_leader())
 
-    elif text == "Очистить":
+    elif text == "🗑️ Очистить":
         archive.clear_archive()
         send_telegram_message(chat_id, "Рейтинг стартапов очищен! Можно начать новый раунд.")
     
-    elif text == "stats" or text == "Статистика":
+    elif text == "stats" or text == "📊 Статистика":
         send_telegram_message(chat_id, archive.format_stats())
     
 
-    elif text == "/my" or text == "Мои идеи":
+    elif text == "/my" or text == "💡 Мои идеи":
         send_telegram_message(chat_id, archive.format_user_pitches(user_name))
 
-    elif text == "/mentor" or text == "Режим ментора":
+    elif text == "/mentor" or text == "🧠 Режим ментора":
         user_modes[chat_id] = "mentor"
         send_telegram_message(chat_id, "Включен режим ментора" )
 
 
-    elif text == "/shark" or text == "Режим акулы":
+    elif text == "/shark" or text == "🦈 Режим акулы":
         user_modes[chat_id] = "shark"
         send_telegram_message(chat_id, "Включен режим акулы")
 
-    elif text == "/pofigist" or text == "Режим пофигиста":
+    elif text == "/pofigist" or text == "🗿 Режим пофигиста":
         user_modes[chat_id] = "pofigist"
         send_telegram_message(chat_id, "Включен режим пофигиста")
 
