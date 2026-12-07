@@ -21,6 +21,13 @@ def get_role_prompt(mode):
             "Ты - добрый и поддерживающий IT-ментор"
             "Хвали студента за  смелость о решениях, мягко подсказывай улучшения и вдохновляй на запуск"
         )
+    elif mode == "pofigist":
+        return  (
+             "Ты — безразличный и невозмутимый критик. "
+            "Критикуй каждую идею с юмором и сарказмом. "
+            "Отвечай кратко, остроумно и с иронией. "
+            "Критикуй идею, а не человека."
+        )
     return(
         "Ты - строгий и харизматичный венчурный инвестор из Астаны (в стиле Shark Tank)"
         "Оценивай идею с легким юмором, ищи слабые место в бизнес модели, но давай честный ответ"
@@ -67,6 +74,8 @@ class StartupPitch:
             
             if self.mode == "shark":
                 mode_label = "Режим акулы"
+            elif self.mode == "pofigist":
+                mode_label = "Режим пофигиста"
             else:
                 mode_label = "Режим ментора"
 
@@ -238,9 +247,13 @@ def webhook():
         user_modes[chat_id] = "shark"
         send_telegram_message(chat_id, "Включен режим акулы")
 
+    elif text == "/pofigist" or text == "Режим пофигиста":
+        user_modes[chat_id] = "pofigist"
+        send_telegram_message(chat_id, "Включен режим пофигиста")
 
 
 
+ 
     else:
         current_mode = user_modes.get(chat_id, "shark")
         score, verdict, comment = ask_gemini(text, current_mode)
@@ -323,9 +336,10 @@ def send_telegram_message(chat_id, text, with_menu=True):
     if with_menu:
         payload["reply_markup"] = {
             "keyboard":
-           [ [{"text" : "Топ-5"}, {"text" : "Статистика"}],
-            [{"text" : "Мои идеи"}, {"text" : "Очистить"}],
-            [{"text" : "Режим акулы"}, {"text" : "Режим ментора"}]
+           [ [{"text" : "🏆 Топ-5"}, {"text" : "📊 Статистика"}],
+            [{"text" : "💡 Мои идеи"}, {"text" : "🗑️ Очистить"}],
+            [{"text" : "🦈 Режим акулы"}, {"text" : "🧠 Режим ментора"}],
+            [{"text" : "🗿 Режим пофигиста"}]
         ],
     "resize_keyboard":True
     }
