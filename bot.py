@@ -215,39 +215,35 @@ def webhook():
             "3. Нажми /top, чтобы увидеть рейтинг лучших идей."
         )
         send_telegram_message(chat_id, help_text)
-    elif text == "/top":
-        send_telegram_message(chat_id, archive.format_leader())
-    elif text == "/clear":
-        archive.clear_archive()
-        send_telegram_message(chat_id, "Рейтинг стартапов очищен! Можно начать новый раунд.")
+   
 
 
 
 
-    elif text == "🏆 Топ-5":
+    elif text.lower() in ("/top", "🏆 топ-5", "топ-5"):
         send_telegram_message(chat_id, archive.format_leader())
 
-    elif text == "🗑️ Очистить":
+    elif text.lower() in ("/clear", "🗑️ очистить", "очистить"):
         archive.clear_archive()
         send_telegram_message(chat_id, "Рейтинг стартапов очищен! Можно начать новый раунд.")
     
-    elif text == "stats" or text == "📊 Статистика":
+    elif text.lower() in ("/stats", "stats", "📊 статистика", "статистика"):
         send_telegram_message(chat_id, archive.format_stats())
     
 
-    elif text == "/my" or text == "💡 Мои идеи":
+    elif text.lower() in ("/my", "💡 мои идеи", "мои идеи"):
         send_telegram_message(chat_id, archive.format_user_pitches(user_name))
 
-    elif text == "/mentor" or text == "🧠 Режим ментора":
+    elif text.lower() in ("/mentor", "🧠 режим ментора", "режим ментора", "ментор"):
         user_modes[chat_id] = "mentor"
         send_telegram_message(chat_id, "Включен режим ментора" )
 
 
-    elif text == "/shark" or text == "🦈 Режим акулы":
+    elif text.lower() in ("/shark", "🦈 режим акулы", "режим акулы", "акула"):
         user_modes[chat_id] = "shark"
         send_telegram_message(chat_id, "Включен режим акулы")
 
-    elif text == "/pofigist" or text == "🗿 Режим пофигиста":
+    elif text.lower() in ("/pofigist", "🗿 режим пофигиста", "режим пофигиста", "пофигист"):
         user_modes[chat_id] = "pofigist"
         send_telegram_message(chat_id, "Включен режим пофигиста")
 
@@ -268,7 +264,7 @@ def log_speed(func):
         start_time = time.time()
         result = func(*args)
         elapsed = round(time.time() - start_time, 2)
-        print (f"{func.__name__} отработала 3с{elapsed}сек.")
+        print (f"{func.__name__} отработала за {elapsed}сек.")
         return result
     return wrapper
 
@@ -338,8 +334,8 @@ def send_telegram_message(chat_id, text, with_menu=True):
             "keyboard":
            [ [{"text" : "🏆 Топ-5"}, {"text" : "📊 Статистика"}],
             [{"text" : "💡 Мои идеи"}, {"text" : "🗑️ Очистить"}],
-            [{"text" : "🦈 Режим акулы"}, {"text" : "🧠 Режим ментора"}],
-            [{"text" : "🗿 Режим пофигиста"}]
+            [{"text" : "🦈 Режим акулы", "style" : "danger"}, {"text" : "🧠 Режим ментора", "style" : "success"}],
+            [{"text" : "🗿 Режим пофигиста", "style" : "primary"}]
         ],
     "resize_keyboard":True
     }
